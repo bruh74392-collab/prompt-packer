@@ -32,7 +32,7 @@ Since Prompt Packer is a pure static web app with **zero dependencies**, you can
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/your-username/prompt-packer.git
+   git clone https://github.com/bruh74392-collab/prompt-packer.git
    cd prompt-packer
    ```
 
