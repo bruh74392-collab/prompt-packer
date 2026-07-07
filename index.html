@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Packer - Codebase to LLM Prompt Bundler</title>
+  <meta name="description" content="A client-side web tool to bundle folder contents into a single structured prompt for ChatGPT, Claude, Gemini, and local LLMs. Respects gitignore, runs completely locally.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Animated Background Glows -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>Prompt Packer</h1>
+          <span class="version-badge">v1.0.0</span>
+        </div>
+      </div>
+      <p class="subtitle">Bundle your local codebase into optimized LLM prompts instantly. 100% private, client-side execution.</p>
+      
+      <div class="header-actions">
+        <a href="https://github.com" target="_blank" class="github-btn" id="github-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12C2 16.42 4.87 20.17 8.84 21.5C9.34 21.58 9.5 21.27 9.5 21.02C9.5 20.77 9.49 19.92 9.49 19.06C7 19.5 6.35 18.5 6.15 17.94C6.04 17.66 5.56 16.78 5.14 16.54C4.8 16.36 4.3 15.9 5.13 15.89C5.91 15.88 6.47 16.61 6.65 16.9C7.54 18.4 8.97 17.97 9.54 17.71C9.63 17.07 9.89 16.64 10.17 16.39C7.97 16.14 5.67 15.29 5.67 11.5C5.67 10.42 6.06 9.53 6.69 8.84C6.59 8.59 6.25 7.57 6.79 6.21C6.79 6.21 7.62 5.95 9.5 7.22C10.29 7 11.12 6.89 11.95 6.89C12.78 6.89 13.61 7 14.4 7.22C16.28 5.94 17.11 6.21 17.11 6.21C17.65 7.57 17.31 8.59 17.21 8.84C17.84 9.53 18.23 10.41 18.23 11.5C18.23 15.3 15.92 16.14 13.72 16.39C14.08 16.7 14.39 17.31 14.39 18.25C14.39 19.6 14.38 20.68 14.38 21.02C14.38 21.27 14.54 21.59 15.05 21.5C19.01 20.17 22 16.42 22 12C22 6.477 17.52 2 12 2Z"/>
+          </svg>
+          Star on GitHub
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <main class="app-workspace">
+      <!-- Left Panel: Input & Files -->
+      <section class="workspace-panel panel-left">
+        <div class="panel-header">
+          <h2>1. Import Codebase</h2>
+        </div>
+        
+        <!-- Drag & Drop Zone -->
+        <div class="drop-zone" id="drop-zone">
+          <div class="drop-zone-content">
+            <div class="drop-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <p class="drop-text-primary">Drag & drop your project folder here</p>
+            <p class="drop-text-secondary">or click to browse local files</p>
+            <div class="btn-group">
+              <button class="btn btn-primary" id="btn-browse-folder">
+                Select Folder
+              </button>
+              <button class="btn btn-secondary" id="btn-browse-files">
+                Select Files
+              </button>
+            </div>
+            <!-- Hidden inputs -->
+            <input type="file" id="input-folder" webkitdirectory directory multiple style="display: none;">
+            <input type="file" id="input-files" multiple style="display: none;">
+          </div>
+        </div>
+
+        <!-- Filter & Configurations (shown when files imported) -->
+        <div class="config-section">
+          <h3>Ignore Configurations</h3>
+          <div class="ignore-input-wrapper">
+            <textarea id="ignore-patterns" placeholder="Add custom ignore patterns (e.g. *.log, temp/, build/)&#10;Supports comma or newline separation."></textarea>
+          </div>
+          <div class="checkbox-options">
+            <label class="checkbox-container">
+              <input type="checkbox" id="chk-ignore-git" checked>
+              <span class="checkmark"></span>
+              Auto-exclude .git, node_modules, etc.
+            </label>
+            <label class="checkbox-container">
+              <input type="checkbox" id="chk-ignore-binary" checked>
+              <span class="checkmark"></span>
+              Exclude binary files (images, audio, PDF)
+            </label>
+          </div>
+        </div>
+
+        <!-- File List Panel -->
+        <div class="file-list-panel">
+          <div class="file-list-header">
+            <h3>Scanned Files (<span id="txt-file-count">0</span>)</h3>
+            <div class="file-list-actions">
+              <button class="btn-link" id="btn-toggle-all-files">Deselect All</button>
+            </div>
+          </div>
+          <div class="file-search-wrapper">
+            <input type="text" id="file-search" placeholder="Filter files by path or extension...">
+          </div>
+          <div class="file-list-scrollable" id="file-list-container">
+            <div class="empty-state">
+              <p>No files loaded yet. Select a folder to begin.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Templates & Output -->
+      <section class="workspace-panel panel-right">
+        <div class="panel-header">
+          <h2>2. Customize Prompt</h2>
+        </div>
+
+        <!-- Template Selector -->
+        <div class="templates-section">
+          <h3>Instruction Template</h3>
+          <div class="template-grid">
+            <button class="template-card active" data-template="standard">
+              <span class="template-icon">📄</span>
+              <span class="template-title">Standard Context</span>
+              <span class="template-desc">Raw codebase dump inside XML tags.</span>
+            </button>
+            <button class="template-card" data-template="review">
+              <span class="template-icon">🧐</span>
+              <span class="template-title">Code Review</span>
+              <span class="template-desc">Prepend instructions to audit code for bugs.</span>
+            </button>
+            <button class="template-card" data-template="explain">
+              <span class="template-icon">💡</span>
+              <span class="template-title">Explain Architecture</span>
+              <span class="template-desc">Ask the LLM to explain project design.</span>
+            </button>
+            <button class="template-card" data-template="custom">
+              <span class="template-icon">✏️</span>
+              <span class="template-title">Custom Command</span>
+              <span class="template-desc">Prepend your custom developer instruction.</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Prompt Input (Collapsible based on template) -->
+        <div class="custom-prompt-section hidden" id="custom-prompt-container">
+          <h3>Prepend Custom Instruction</h3>
+          <textarea id="custom-prompt-text" placeholder="Explain what you want the AI to do with the files packed below (e.g. 'Help me refactor the authentication logic...')"></textarea>
+        </div>
+
+        <!-- Output Details & Metrics -->
+        <div class="output-header-section">
+          <h3>Generated Prompt Output</h3>
+          <div class="metrics-row">
+            <div class="metric-badge">
+              <span class="label">Total Files</span>
+              <span class="val" id="metric-files">0</span>
+            </div>
+            <div class="metric-badge">
+              <span class="label">Total Size</span>
+              <span class="val" id="metric-size">0 B</span>
+            </div>
+            <div class="metric-badge highlight">
+              <span class="label">Est. Tokens</span>
+              <span class="val" id="metric-tokens">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Codebox -->
+        <div class="output-preview-wrapper">
+          <div class="output-toolbar">
+            <span class="output-filename">prompt_bundle.txt</span>
+            <div class="output-actions">
+              <button class="btn btn-secondary btn-sm" id="btn-download">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                Download
+              </button>
+              <button class="btn btn-primary btn-sm" id="btn-copy">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-copy">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                Copy Prompt
+              </button>
+            </div>
+          </div>
+          <div class="preview-area">
+            <pre><code id="output-preview">Drag files or folder into the dropzone to generate prompt bundle.</code></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Made with ❤️ for GitHub Star Farming. Runs completely client-side in your browser. Files are processed locally.</p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="copy-toast">Prompt copied to clipboard successfully!</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
